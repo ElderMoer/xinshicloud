@@ -166,6 +166,18 @@ type SystemSettings struct {
 	// OpenAI account scheduling
 	OpenAIAdvancedSchedulerEnabled bool
 
+	// SMS Activation / GrizzlySMS
+	SMSActivationAPIKey                 string
+	SMSActivationClearAPIKey            bool
+	SMSActivationAPIKeyConfigured       bool
+	SMSActivationBaseURL                string
+	SMSActivationDefaultCountry         string
+	SMSActivationAllowedServices        string
+	SMSActivationAllowedCountries       string
+	SMSActivationMaxPrice               float64
+	SMSActivationActivationTTLMinutes   int
+	SMSActivationTimeoutRefundEnabled   bool
+
 	// Balance low notification
 	BalanceLowNotifyEnabled     bool
 	BalanceLowNotifyThreshold   float64

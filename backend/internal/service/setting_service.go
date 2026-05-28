@@ -1253,6 +1253,26 @@ func (s *SettingService) buildSystemSettingsUpdates(ctx context.Context, setting
 	updates[SettingPaymentVisibleMethodWxpayEnabled] = strconv.FormatBool(settings.PaymentVisibleMethodWxpayEnabled)
 	updates[openAIAdvancedSchedulerSettingKey] = strconv.FormatBool(settings.OpenAIAdvancedSchedulerEnabled)
 
+	// SMS Activation / GrizzlySMS
+	if settings.SMSActivationClearAPIKey {
+		updates[SettingKeySMSActivationAPIKey] = ""
+	} else if strings.TrimSpace(settings.SMSActivationAPIKey) != "" {
+		updates[SettingKeySMSActivationAPIKey] = strings.TrimSpace(settings.SMSActivationAPIKey)
+	}
+	updates[SettingKeySMSActivationBaseURL] = strings.TrimSpace(settings.SMSActivationBaseURL)
+	updates[SettingKeySMSActivationDefaultCountry] = strings.TrimSpace(settings.SMSActivationDefaultCountry)
+	updates[SettingKeySMSActivationAllowedServices] = strings.TrimSpace(settings.SMSActivationAllowedServices)
+	updates[SettingKeySMSActivationAllowedCountries] = strings.TrimSpace(settings.SMSActivationAllowedCountries)
+	if settings.SMSActivationMaxPrice < 0 {
+		settings.SMSActivationMaxPrice = 0
+	}
+	updates[SettingKeySMSActivationMaxPrice] = strconv.FormatFloat(settings.SMSActivationMaxPrice, 'f', 8, 64)
+	if settings.SMSActivationActivationTTLMinutes <= 0 {
+		settings.SMSActivationActivationTTLMinutes = 20
+	}
+	updates[SettingKeySMSActivationActivationTTLMinutes] = strconv.Itoa(settings.SMSActivationActivationTTLMinutes)
+	updates[SettingKeySMSActivationTimeoutRefundEnabled] = strconv.FormatBool(settings.SMSActivationTimeoutRefundEnabled)
+
 	// Balance low notification
 	updates[SettingKeyBalanceLowNotifyEnabled] = strconv.FormatBool(settings.BalanceLowNotifyEnabled)
 	updates[SettingKeyBalanceLowNotifyThreshold] = strconv.FormatFloat(settings.BalanceLowNotifyThreshold, 'f', 8, 64)
@@ -1916,6 +1936,14 @@ func (s *SettingService) InitializeDefaultSettings(ctx context.Context) error {
 		SettingPaymentVisibleMethodAlipayEnabled:     "false",
 		SettingPaymentVisibleMethodWxpayEnabled:      "false",
 		openAIAdvancedSchedulerSettingKey:            "false",
+		SettingKeySMSActivationAPIKey:                "",
+		SettingKeySMSActivationBaseURL:               "https://api.grizzlysms.com/stubs/handler_api.php",
+		SettingKeySMSActivationDefaultCountry:        "",
+		SettingKeySMSActivationAllowedServices:       "",
+		SettingKeySMSActivationAllowedCountries:      "",
+		SettingKeySMSActivationMaxPrice:              "0",
+		SettingKeySMSActivationActivationTTLMinutes:  "20",
+		SettingKeySMSActivationTimeoutRefundEnabled:  "true",
 	}
 
 	return s.settingRepo.SetMultiple(ctx, defaults)
@@ -2272,6 +2300,33 @@ func (s *SettingService) parseSettings(settings map[string]string) *SystemSettin
 	result.PaymentVisibleMethodAlipayEnabled = settings[SettingPaymentVisibleMethodAlipayEnabled] == "true"
 	result.PaymentVisibleMethodWxpayEnabled = settings[SettingPaymentVisibleMethodWxpayEnabled] == "true"
 	result.OpenAIAdvancedSchedulerEnabled = settings[openAIAdvancedSchedulerSettingKey] == "true"
+
+	// SMS Activation / GrizzlySMS
+	smsBase := config.SMSActivationConfig{}
+	if s.cfg != nil {
+		smsBase = s.cfg.SMSActivation
+	}
+	result.SMSActivationAPIKey = strings.TrimSpace(firstNonEmpty(settings[SettingKeySMSActivationAPIKey], smsBase.APIKey))
+	result.SMSActivationAPIKeyConfigured = result.SMSActivationAPIKey != ""
+	result.SMSActivationBaseURL = strings.TrimSpace(firstNonEmpty(settings[SettingKeySMSActivationBaseURL], smsBase.BaseURL, "https://api.grizzlysms.com/stubs/handler_api.php"))
+	result.SMSActivationDefaultCountry = strings.TrimSpace(firstNonEmpty(settings[SettingKeySMSActivationDefaultCountry], smsBase.DefaultCountry))
+	result.SMSActivationAllowedServices = strings.TrimSpace(firstNonEmpty(settings[SettingKeySMSActivationAllowedServices], strings.Join(smsBase.AllowedServices, ",")))
+	result.SMSActivationAllowedCountries = strings.TrimSpace(firstNonEmpty(settings[SettingKeySMSActivationAllowedCountries], strings.Join(smsBase.AllowedCountries, ",")))
+	result.SMSActivationMaxPrice = smsBase.MaxPrice
+	if value, err := strconv.ParseFloat(strings.TrimSpace(settings[SettingKeySMSActivationMaxPrice]), 64); err == nil && value >= 0 {
+		result.SMSActivationMaxPrice = value
+	}
+	result.SMSActivationActivationTTLMinutes = smsBase.ActivationTTLMinutes
+	if result.SMSActivationActivationTTLMinutes <= 0 {
+		result.SMSActivationActivationTTLMinutes = 20
+	}
+	if value, err := strconv.Atoi(strings.TrimSpace(settings[SettingKeySMSActivationActivationTTLMinutes])); err == nil && value > 0 {
+		result.SMSActivationActivationTTLMinutes = value
+	}
+	result.SMSActivationTimeoutRefundEnabled = smsBase.TimeoutRefundEnabled
+	if raw, ok := settings[SettingKeySMSActivationTimeoutRefundEnabled]; ok && strings.TrimSpace(raw) != "" {
+		result.SMSActivationTimeoutRefundEnabled = strings.TrimSpace(raw) == "true"
+	}
 
 	// Balance low notification
 	result.BalanceLowNotifyEnabled = settings[SettingKeyBalanceLowNotifyEnabled] == "true"

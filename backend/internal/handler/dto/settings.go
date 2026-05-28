@@ -159,6 +159,16 @@ type SystemSettings struct {
 	// OpenAI account scheduling
 	OpenAIAdvancedSchedulerEnabled bool `json:"openai_advanced_scheduler_enabled"`
 
+	// SMS Activation / GrizzlySMS
+	SMSActivationAPIKeyConfigured       bool    `json:"sms_activation_api_key_configured"`
+	SMSActivationBaseURL                string  `json:"sms_activation_base_url"`
+	SMSActivationDefaultCountry         string  `json:"sms_activation_default_country"`
+	SMSActivationAllowedServices        string  `json:"sms_activation_allowed_services"`
+	SMSActivationAllowedCountries       string  `json:"sms_activation_allowed_countries"`
+	SMSActivationMaxPrice               float64 `json:"sms_activation_max_price"`
+	SMSActivationActivationTTLMinutes   int     `json:"sms_activation_activation_ttl_minutes"`
+	SMSActivationTimeoutRefundEnabled   bool    `json:"sms_activation_timeout_refund_enabled"`
+
 	// Payment configuration
 	PaymentEnabled                   bool     `json:"payment_enabled"`
 	PaymentMinAmount                 float64  `json:"payment_min_amount"`

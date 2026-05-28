@@ -79,6 +79,36 @@ cors:
   allow_credentials: true
 
 # =============================================================================
+# SMS Activation / GrizzlySMS Configuration
+# 手机接码 / GrizzlySMS 配置
+# =============================================================================
+sms_activation:
+  # GrizzlySMS API Key. Recommended: configure in Admin > System Settings instead.
+  # GrizzlySMS API Key。推荐在后台「系统设置」中填写。
+  api_key: ""
+  # API endpoint. Keep default unless GrizzlySMS changes its API host/path.
+  # API 地址。除非 GrizzlySMS 更改接口地址，否则保持默认。
+  base_url: "https://api.grizzlysms.com/stubs/handler_api.php"
+  # Default country/region used when user does not choose one (e.g. "US", "CN").
+  # 用户未选择国家/地区时使用的默认值（例如 "US"、"CN"）。
+  default_country: ""
+  # Allowed service codes, comma/list style in YAML. Empty means no restriction.
+  # 允许的服务代码，留空表示不限制。
+  allowed_services: []
+  # Allowed country/region codes. Empty means no restriction.
+  # 允许的国家/地区代码，留空表示不限制。
+  allowed_countries: []
+  # Max price per activation. 0 means unlimited.
+  # 单次接码最高价格，0 表示不限制。
+  max_price: 0
+  # Activation timeout in minutes.
+  # 接码超时时间（分钟）。
+  activation_ttl_minutes: 20
+  # Refund one credit automatically if activation times out before receiving a code.
+  # 超时未收到验证码时是否自动退回 1 次接码次数。
+  timeout_refund_enabled: true
+
+# =============================================================================
 # Security Configuration
 # 安全配置
 # =============================================================================

@@ -224,6 +224,19 @@ func TestSettingService_UpdateSettings_TablePreferences(t *testing.T) {
 	require.Equal(t, "[20,100]", repo.updates[SettingKeyTablePageSizeOptions])
 }
 
+func TestSettingService_UpdateSettings_ClearsSMSActivationAPIKeyWhenRequested(t *testing.T) {
+	repo := &settingUpdateRepoStub{}
+	svc := NewSettingService(repo, &config.Config{})
+
+	err := svc.UpdateSettings(context.Background(), &SystemSettings{
+		SMSActivationAPIKey:      "new-secret",
+		SMSActivationClearAPIKey: true,
+	})
+
+	require.NoError(t, err)
+	require.Equal(t, "", repo.updates[SettingKeySMSActivationAPIKey])
+}
+
 func TestSettingService_UpdateSettings_PaymentVisibleMethodsAndAdvancedScheduler(t *testing.T) {
 	repo := &settingUpdateRepoStub{}
 	svc := NewSettingService(repo, &config.Config{})

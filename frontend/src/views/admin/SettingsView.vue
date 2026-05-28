@@ -5020,6 +5020,158 @@
           />
         </div>
 
+        <div v-show="activeTab === 'smsActivation'" class="space-y-6">
+          <div class="card">
+            <div class="border-b border-gray-100 px-6 py-4 dark:border-dark-700">
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                {{ t("admin.settings.smsActivation.title") }}
+              </h2>
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                {{ t("admin.settings.smsActivation.description") }}
+              </p>
+            </div>
+            <div class="space-y-6 p-6">
+              <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div>
+                  <label class="input-label">
+                    {{ t("admin.settings.smsActivation.apiKey") }}
+                  </label>
+                  <input
+                    v-model="form.sms_activation_api_key"
+                    type="password"
+                    class="input"
+                    autocomplete="new-password"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    :placeholder="
+                      form.sms_activation_api_key_configured
+                        ? t('admin.settings.smsActivation.apiKeyConfiguredPlaceholder')
+                        : t('admin.settings.smsActivation.apiKeyPlaceholder')
+                    "
+                  />
+                  <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                    {{
+                      form.sms_activation_api_key_configured
+                        ? t("admin.settings.smsActivation.apiKeyConfiguredHint")
+                        : t("admin.settings.smsActivation.apiKeyHint")
+                    }}
+                  </p>
+                  <label
+                    v-if="form.sms_activation_api_key_configured"
+                    class="mt-3 flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-amber-200 bg-amber-50/80 p-3 text-sm text-amber-900 transition hover:border-amber-300 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100"
+                  >
+                    <input
+                      v-model="form.sms_activation_clear_api_key"
+                      type="checkbox"
+                      class="mt-1 h-4 w-4 rounded border-amber-300 text-amber-600 focus:ring-2 focus:ring-amber-500"
+                    />
+                    <span>
+                      <span class="block font-medium">
+                        {{ t("admin.settings.smsActivation.clearApiKey") }}
+                      </span>
+                      <span class="mt-1 block text-xs text-amber-800 dark:text-amber-200">
+                        {{ t("admin.settings.smsActivation.clearApiKeyHint") }}
+                      </span>
+                    </span>
+                  </label>
+                </div>
+                <div>
+                  <label class="input-label">
+                    {{ t("admin.settings.smsActivation.baseUrl") }}
+                  </label>
+                  <input
+                    v-model="form.sms_activation_base_url"
+                    type="url"
+                    class="input"
+                    :placeholder="t('admin.settings.smsActivation.baseUrlPlaceholder')"
+                  />
+                </div>
+                <div>
+                  <label class="input-label">
+                    {{ t("admin.settings.smsActivation.defaultCountry") }}
+                  </label>
+                  <input
+                    v-model="form.sms_activation_default_country"
+                    type="text"
+                    class="input"
+                    :placeholder="t('admin.settings.smsActivation.defaultCountryPlaceholder')"
+                  />
+                  <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                    {{ t("admin.settings.smsActivation.defaultCountryHint") }}
+                  </p>
+                </div>
+                <div>
+                  <label class="input-label">
+                    {{ t("admin.settings.smsActivation.maxPrice") }}
+                  </label>
+                  <input
+                    v-model.number="form.sms_activation_max_price"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    class="input"
+                    :placeholder="t('admin.settings.smsActivation.maxPricePlaceholder')"
+                  />
+                  <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                    {{ t("admin.settings.smsActivation.maxPriceHint") }}
+                  </p>
+                </div>
+                <div>
+                  <label class="input-label">
+                    {{ t("admin.settings.smsActivation.activationTtl") }}
+                  </label>
+                  <input
+                    v-model.number="form.sms_activation_activation_ttl_minutes"
+                    type="number"
+                    min="1"
+                    class="input"
+                  />
+                </div>
+                <div>
+                  <label class="input-label">
+                    {{ t("admin.settings.smsActivation.allowedServices") }}
+                  </label>
+                  <input
+                    v-model="form.sms_activation_allowed_services"
+                    type="text"
+                    class="input"
+                    :placeholder="t('admin.settings.smsActivation.allowedServicesPlaceholder')"
+                  />
+                  <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                    {{ t("admin.settings.smsActivation.allowedServicesHint") }}
+                  </p>
+                </div>
+                <div>
+                  <label class="input-label">
+                    {{ t("admin.settings.smsActivation.allowedCountries") }}
+                  </label>
+                  <input
+                    v-model="form.sms_activation_allowed_countries"
+                    type="text"
+                    class="input"
+                    :placeholder="t('admin.settings.smsActivation.allowedCountriesPlaceholder')"
+                  />
+                  <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                    {{ t("admin.settings.smsActivation.allowedCountriesHint") }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between border-t border-gray-100 pt-4 dark:border-dark-700">
+                <div>
+                  <label class="font-medium text-gray-900 dark:text-white">
+                    {{ t("admin.settings.smsActivation.timeoutRefund") }}
+                  </label>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ t("admin.settings.smsActivation.timeoutRefundHint") }}
+                  </p>
+                </div>
+                <Toggle v-model="form.sms_activation_timeout_refund_enabled" />
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div v-show="activeTab === 'email'" class="space-y-6">
           <!-- Email disabled hint - show when email_verify_enabled is off -->
           <div v-if="!form.email_verify_enabled" class="card">
@@ -5563,6 +5715,7 @@ type SettingsTab =
   | "users"
   | "gateway"
   | "payment"
+  | "smsActivation"
   | "email"
   | "backup";
 const activeTab = ref<SettingsTab>("general");
@@ -5573,6 +5726,7 @@ const settingsTabs = [
   { key: "users" as SettingsTab, icon: "user" as const },
   { key: "gateway" as SettingsTab, icon: "server" as const },
   { key: "payment" as SettingsTab, icon: "creditCard" as const },
+  { key: "smsActivation" as SettingsTab, icon: "server" as const },
   { key: "email" as SettingsTab, icon: "mail" as const },
   { key: "backup" as SettingsTab, icon: "database" as const },
 ];
@@ -5831,6 +5985,17 @@ const form = reactive<SettingsForm>({
   // 分组隔离
   allow_ungrouped_key_scheduling: false,
   openai_advanced_scheduler_enabled: false,
+  // SMS Activation / GrizzlySMS
+  sms_activation_api_key: "",
+  sms_activation_clear_api_key: false,
+  sms_activation_api_key_configured: false,
+  sms_activation_base_url: "https://api.grizzlysms.com/stubs/handler_api.php",
+  sms_activation_default_country: "",
+  sms_activation_allowed_services: "",
+  sms_activation_allowed_countries: "",
+  sms_activation_max_price: 0,
+  sms_activation_activation_ttl_minutes: 20,
+  sms_activation_timeout_refund_enabled: true,
   // Gateway forwarding behavior
   enable_fingerprint_unification: true,
   enable_metadata_passthrough: false,
@@ -6370,6 +6535,8 @@ async function loadSettings() {
     );
     registrationEmailSuffixWhitelistDraft.value = "";
     form.smtp_password = "";
+    form.sms_activation_api_key = "";
+    form.sms_activation_clear_api_key = false;
     smtpPasswordManuallyEdited.value = false;
     form.turnstile_secret_key = "";
     form.linuxdo_connect_client_secret = "";
@@ -6773,6 +6940,18 @@ async function saveSettings() {
       payment_cancel_rate_limit_window_mode:
         form.payment_cancel_rate_limit_window_mode,
       openai_advanced_scheduler_enabled: form.openai_advanced_scheduler_enabled,
+      // SMS Activation / GrizzlySMS
+      sms_activation_api_key: form.sms_activation_api_key || undefined,
+      sms_activation_clear_api_key: form.sms_activation_clear_api_key,
+      sms_activation_base_url: form.sms_activation_base_url,
+      sms_activation_default_country: form.sms_activation_default_country,
+      sms_activation_allowed_services: form.sms_activation_allowed_services,
+      sms_activation_allowed_countries: form.sms_activation_allowed_countries,
+      sms_activation_max_price: Number(form.sms_activation_max_price) || 0,
+      sms_activation_activation_ttl_minutes:
+        Number(form.sms_activation_activation_ttl_minutes) || 20,
+      sms_activation_timeout_refund_enabled:
+        form.sms_activation_timeout_refund_enabled,
       // Balance & quota notification
       balance_low_notify_enabled: form.balance_low_notify_enabled,
       balance_low_notify_threshold:

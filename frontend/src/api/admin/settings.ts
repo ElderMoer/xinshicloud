@@ -469,6 +469,16 @@ export interface SystemSettings {
   payment_visible_method_wxpay_enabled?: boolean;
   openai_advanced_scheduler_enabled?: boolean;
 
+  // SMS Activation / GrizzlySMS
+  sms_activation_api_key_configured?: boolean;
+  sms_activation_base_url?: string;
+  sms_activation_default_country?: string;
+  sms_activation_allowed_services?: string;
+  sms_activation_allowed_countries?: string;
+  sms_activation_max_price?: number;
+  sms_activation_activation_ttl_minutes?: number;
+  sms_activation_timeout_refund_enabled?: boolean;
+
   // Balance & quota notification
   balance_low_notify_enabled: boolean;
   balance_low_notify_threshold: number;
@@ -637,6 +647,16 @@ export interface UpdateSettingsRequest {
   payment_visible_method_alipay_enabled?: boolean;
   payment_visible_method_wxpay_enabled?: boolean;
   openai_advanced_scheduler_enabled?: boolean;
+  // SMS Activation / GrizzlySMS
+  sms_activation_api_key?: string;
+  sms_activation_clear_api_key?: boolean;
+  sms_activation_base_url?: string;
+  sms_activation_default_country?: string;
+  sms_activation_allowed_services?: string;
+  sms_activation_allowed_countries?: string;
+  sms_activation_max_price?: number;
+  sms_activation_activation_ttl_minutes?: number;
+  sms_activation_timeout_refund_enabled?: boolean;
   // Balance & quota notification
   balance_low_notify_enabled?: boolean;
   balance_low_notify_threshold?: number;

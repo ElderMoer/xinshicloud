@@ -216,6 +216,14 @@ func (h *SettingHandler) GetSettings(c *gin.Context) {
 		PaymentVisibleMethodAlipayEnabled:      settings.PaymentVisibleMethodAlipayEnabled,
 		PaymentVisibleMethodWxpayEnabled:       settings.PaymentVisibleMethodWxpayEnabled,
 		OpenAIAdvancedSchedulerEnabled:         settings.OpenAIAdvancedSchedulerEnabled,
+		SMSActivationAPIKeyConfigured:          settings.SMSActivationAPIKeyConfigured,
+		SMSActivationBaseURL:                   settings.SMSActivationBaseURL,
+		SMSActivationDefaultCountry:            settings.SMSActivationDefaultCountry,
+		SMSActivationAllowedServices:           settings.SMSActivationAllowedServices,
+		SMSActivationAllowedCountries:          settings.SMSActivationAllowedCountries,
+		SMSActivationMaxPrice:                  settings.SMSActivationMaxPrice,
+		SMSActivationActivationTTLMinutes:      settings.SMSActivationActivationTTLMinutes,
+		SMSActivationTimeoutRefundEnabled:      settings.SMSActivationTimeoutRefundEnabled,
 		BalanceLowNotifyEnabled:                settings.BalanceLowNotifyEnabled,
 		BalanceLowNotifyThreshold:              settings.BalanceLowNotifyThreshold,
 		BalanceLowNotifyRechargeURL:            settings.BalanceLowNotifyRechargeURL,
@@ -455,6 +463,17 @@ type UpdateSettingsRequest struct {
 
 	// OpenAI account scheduling
 	OpenAIAdvancedSchedulerEnabled *bool `json:"openai_advanced_scheduler_enabled"`
+
+	// SMS Activation / GrizzlySMS
+	SMSActivationAPIKey               string   `json:"sms_activation_api_key"`
+	SMSActivationClearAPIKey          *bool    `json:"sms_activation_clear_api_key"`
+	SMSActivationBaseURL              *string  `json:"sms_activation_base_url"`
+	SMSActivationDefaultCountry       *string  `json:"sms_activation_default_country"`
+	SMSActivationAllowedServices      *string  `json:"sms_activation_allowed_services"`
+	SMSActivationAllowedCountries     *string  `json:"sms_activation_allowed_countries"`
+	SMSActivationMaxPrice             *float64 `json:"sms_activation_max_price"`
+	SMSActivationActivationTTLMinutes *int     `json:"sms_activation_activation_ttl_minutes"`
+	SMSActivationTimeoutRefundEnabled *bool    `json:"sms_activation_timeout_refund_enabled"`
 
 	// Balance low notification
 	BalanceLowNotifyEnabled     *bool                   `json:"balance_low_notify_enabled"`
@@ -1311,6 +1330,15 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 			}
 			return previousSettings.OpenAIAdvancedSchedulerEnabled
 		}(),
+		SMSActivationAPIKey: strings.TrimSpace(req.SMSActivationAPIKey),
+		SMSActivationClearAPIKey: boolValueOrDefault(req.SMSActivationClearAPIKey, false),
+		SMSActivationBaseURL: stringValueOrDefault(req.SMSActivationBaseURL, previousSettings.SMSActivationBaseURL),
+		SMSActivationDefaultCountry: stringValueOrDefault(req.SMSActivationDefaultCountry, previousSettings.SMSActivationDefaultCountry),
+		SMSActivationAllowedServices: stringValueOrDefault(req.SMSActivationAllowedServices, previousSettings.SMSActivationAllowedServices),
+		SMSActivationAllowedCountries: stringValueOrDefault(req.SMSActivationAllowedCountries, previousSettings.SMSActivationAllowedCountries),
+		SMSActivationMaxPrice: float64ValueOrDefault(req.SMSActivationMaxPrice, previousSettings.SMSActivationMaxPrice),
+		SMSActivationActivationTTLMinutes: intValueOrDefault(req.SMSActivationActivationTTLMinutes, previousSettings.SMSActivationActivationTTLMinutes),
+		SMSActivationTimeoutRefundEnabled: boolValueOrDefault(req.SMSActivationTimeoutRefundEnabled, previousSettings.SMSActivationTimeoutRefundEnabled),
 		BalanceLowNotifyEnabled: func() bool {
 			if req.BalanceLowNotifyEnabled != nil {
 				return *req.BalanceLowNotifyEnabled
@@ -1584,6 +1612,14 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 		PaymentVisibleMethodAlipayEnabled:      updatedSettings.PaymentVisibleMethodAlipayEnabled,
 		PaymentVisibleMethodWxpayEnabled:       updatedSettings.PaymentVisibleMethodWxpayEnabled,
 		OpenAIAdvancedSchedulerEnabled:         updatedSettings.OpenAIAdvancedSchedulerEnabled,
+		SMSActivationAPIKeyConfigured:          updatedSettings.SMSActivationAPIKeyConfigured,
+		SMSActivationBaseURL:                   updatedSettings.SMSActivationBaseURL,
+		SMSActivationDefaultCountry:            updatedSettings.SMSActivationDefaultCountry,
+		SMSActivationAllowedServices:           updatedSettings.SMSActivationAllowedServices,
+		SMSActivationAllowedCountries:          updatedSettings.SMSActivationAllowedCountries,
+		SMSActivationMaxPrice:                  updatedSettings.SMSActivationMaxPrice,
+		SMSActivationActivationTTLMinutes:      updatedSettings.SMSActivationActivationTTLMinutes,
+		SMSActivationTimeoutRefundEnabled:      updatedSettings.SMSActivationTimeoutRefundEnabled,
 		BalanceLowNotifyEnabled:                updatedSettings.BalanceLowNotifyEnabled,
 		BalanceLowNotifyThreshold:              updatedSettings.BalanceLowNotifyThreshold,
 		BalanceLowNotifyRechargeURL:            updatedSettings.BalanceLowNotifyRechargeURL,
@@ -2074,6 +2110,13 @@ func normalizeOptionalDefaultSubscriptions(input *[]dto.DefaultSubscriptionSetti
 	}
 	normalized := normalizeDefaultSubscriptions(*input)
 	return &normalized
+}
+
+func stringValueOrDefault(value *string, fallback string) string {
+	if value == nil {
+		return fallback
+	}
+	return strings.TrimSpace(*value)
 }
 
 func float64ValueOrDefault(value *float64, fallback float64) float64 {
