@@ -1,6 +1,7 @@
 <template>
-  <div class="space-y-6">
-    <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-dark-600 dark:bg-dark-800">
+  <AppLayout>
+    <div class="space-y-6">
+      <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-dark-600 dark:bg-dark-800">
       <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 class="text-2xl font-bold text-gray-900 dark:text-white">手机接码</h1>
@@ -118,17 +119,18 @@
         </div>
       </section>
     </div>
-  </div>
+    </div>
+  </AppLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { smsActivationAPI, type SMSActivation } from '@/api/smsActivation'
-import { useToast } from '@/composables/useToast'
+import { useAppStore } from '@/stores/app'
 
 const authStore = useAuthStore()
-const toast = useToast()
+const appStore = useAppStore()
 
 const form = reactive({
   service: '',
@@ -148,7 +150,7 @@ async function loadActivations() {
   try {
     activations.value = await smsActivationAPI.list(50)
   } catch (error: any) {
-    toast.error(error?.response?.data?.message || '加载接码记录失败')
+    appStore.showError(error?.response?.data?.message || '加载接码记录失败')
   } finally {
     loading.value = false
   }
@@ -163,10 +165,10 @@ async function requestNumber() {
       max_price: form.max_price || undefined,
     })
     activations.value = [activation, ...activations.value.filter(item => item.id !== activation.id)]
-    await authStore.fetchCurrentUser()
-    toast.success('手机号申请成功')
+    await authStore.refreshUser()
+    appStore.showSuccess('手机号申请成功')
   } catch (error: any) {
-    toast.error(error?.response?.data?.message || '申请手机号失败')
+    appStore.showError(error?.response?.data?.message || '申请手机号失败')
   } finally {
     requesting.value = false
   }
@@ -178,13 +180,13 @@ async function refreshStatus(id: number) {
     const updated = await smsActivationAPI.refreshStatus(id)
     activations.value = activations.value.map(item => (item.id === id ? updated : item))
     if (updated.status === 'received' && updated.sms_code) {
-      toast.success('验证码已收到')
+      appStore.showSuccess('验证码已收到')
     } else if (updated.status === 'expired' && updated.credit_refunded) {
-      await authStore.fetchCurrentUser()
-      toast.info('接码已超时，次数已退回')
+      await authStore.refreshUser()
+      appStore.showInfo('接码已超时，次数已退回')
     }
   } catch (error: any) {
-    toast.error(error?.response?.data?.message || '刷新验证码失败')
+    appStore.showError(error?.response?.data?.message || '刷新验证码失败')
   } finally {
     refreshingId.value = null
   }
@@ -225,6 +227,6 @@ function formatDate(value: string) {
 }
 
 onMounted(async () => {
-  await Promise.all([loadActivations(), authStore.fetchCurrentUser()])
+  await Promise.all([loadActivations(), authStore.refreshUser()])
 })
 </script>

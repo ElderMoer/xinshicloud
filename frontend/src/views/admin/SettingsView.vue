@@ -5837,6 +5837,10 @@ type SettingsForm = Omit<
   oidc_connect_client_secret: string;
   force_email_on_third_party_signup: boolean;
   openai_advanced_scheduler_enabled: boolean;
+  sms_activation_api_key: string;
+  sms_activation_clear_api_key: boolean;
+  sms_activation_api_key_configured: boolean;
+  sms_activation_timeout_refund_enabled: boolean;
 };
 
 const form = reactive<SettingsForm>({
