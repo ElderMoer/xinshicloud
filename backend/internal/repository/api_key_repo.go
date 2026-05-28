@@ -660,6 +660,7 @@ func userEntityToService(u *dbent.User) *service.User {
 		Role:                       u.Role,
 		Balance:                    u.Balance,
 		Concurrency:                u.Concurrency,
+		SMSActivationCredits:       u.SmsActivationCredits,
 		Status:                     u.Status,
 		SignupSource:               u.SignupSource,
 		LastLoginAt:                u.LastLoginAt,

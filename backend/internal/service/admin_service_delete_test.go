@@ -131,6 +131,10 @@ func (s *userRepoStub) UpdateConcurrency(ctx context.Context, id int64, amount i
 	panic("unexpected UpdateConcurrency call")
 }
 
+func (s *userRepoStub) UpdateSMSActivationCredits(ctx context.Context, id int64, delta int) error {
+	panic("unexpected UpdateSMSActivationCredits call")
+}
+
 func (s *userRepoStub) ExistsByEmail(ctx context.Context, email string) (bool, error) {
 	if s.existsErr != nil {
 		return false, s.existsErr

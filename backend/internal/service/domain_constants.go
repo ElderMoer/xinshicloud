@@ -55,6 +55,7 @@ const (
 	RedeemTypeConcurrency      = domain.RedeemTypeConcurrency
 	RedeemTypeSubscription     = domain.RedeemTypeSubscription
 	RedeemTypeInvitation       = domain.RedeemTypeInvitation
+	RedeemTypeSMSActivation    = domain.RedeemTypeSMSActivation
 	RedeemTypeAffiliateBalance = "affiliate_balance"
 )
 
@@ -351,6 +352,16 @@ const (
 
 	// Web Search Emulation
 	SettingKeyWebSearchEmulationConfig = "web_search_emulation_config" // JSON 配置
+
+	// SMS Activation / GrizzlySMS
+	SettingKeySMSActivationAPIKey               = "sms_activation.api_key"
+	SettingKeySMSActivationBaseURL              = "sms_activation.base_url"
+	SettingKeySMSActivationDefaultCountry       = "sms_activation.default_country"
+	SettingKeySMSActivationAllowedServices      = "sms_activation.allowed_services"
+	SettingKeySMSActivationAllowedCountries     = "sms_activation.allowed_countries"
+	SettingKeySMSActivationMaxPrice             = "sms_activation.max_price"
+	SettingKeySMSActivationActivationTTLMinutes = "sms_activation.activation_ttl_minutes"
+	SettingKeySMSActivationTimeoutRefundEnabled = "sms_activation.timeout_refund_enabled"
 )
 
 // AdminAPIKeyPrefix is the prefix for admin API keys (distinct from user "sk-" keys).

@@ -293,15 +293,19 @@ func (s *RedeemService) Redeem(ctx context.Context, userID int64, code string) (
 		return nil, fmt.Errorf("get user: %w", err)
 	}
 
-	// 使用数据库事务保证兑换码标记与权益发放的原子性
-	tx, err := s.entClient.Tx(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("begin transaction: %w", err)
+	// 使用数据库事务保证兑换码标记与权益发放的原子性。
+	// 单元测试可不注入 Ent client，此时仓储 stub 直接在原 ctx 上执行。
+	txCtx := ctx
+	var tx *dbent.Tx
+	if s.entClient != nil {
+		var err error
+		tx, err = s.entClient.Tx(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("begin transaction: %w", err)
+		}
+		defer func() { _ = tx.Rollback() }()
+		txCtx = dbent.NewTxContext(ctx, tx)
 	}
-	defer func() { _ = tx.Rollback() }()
-
-	// 将事务放入 context，使 repository 方法能够使用同一事务
-	txCtx := dbent.NewTxContext(ctx, tx)
 
 	// 【关键】先标记兑换码为已使用，确保并发安全
 	// 利用数据库乐观锁（WHERE status = 'unused'）保证原子性
@@ -334,6 +338,18 @@ func (s *RedeemService) Redeem(ctx context.Context, userID int64, code string) (
 			return nil, fmt.Errorf("update user concurrency: %w", err)
 		}
 
+	case RedeemTypeSMSActivation:
+		delta := int(redeemCode.Value)
+		if delta == 0 {
+			return nil, infraerrors.BadRequest("REDEEM_CODE_INVALID", "invalid sms activation redeem code value")
+		}
+		if delta < 0 && user.SMSActivationCredits+delta < 0 {
+			delta = -user.SMSActivationCredits
+		}
+		if err := s.userRepo.UpdateSMSActivationCredits(txCtx, userID, delta); err != nil {
+			return nil, fmt.Errorf("update sms activation credits: %w", err)
+		}
+
 	case RedeemTypeSubscription:
 		validityDays := redeemCode.ValidityDays
 		if validityDays < 0 {
@@ -362,8 +378,10 @@ func (s *RedeemService) Redeem(ctx context.Context, userID int64, code string) (
 	}
 
 	// 提交事务
-	if err := tx.Commit(); err != nil {
-		return nil, fmt.Errorf("commit transaction: %w", err)
+	if tx != nil {
+		if err := tx.Commit(); err != nil {
+			return nil, fmt.Errorf("commit transaction: %w", err)
+		}
 	}
 
 	// 事务提交成功后失效缓存

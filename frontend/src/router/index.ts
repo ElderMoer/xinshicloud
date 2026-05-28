@@ -199,6 +199,18 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/sms-activations',
+    name: 'SMSActivations',
+    component: () => import('@/views/user/SMSActivationView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: false,
+      title: 'SMS Activation',
+      titleKey: 'smsActivation.title',
+      descriptionKey: 'smsActivation.description'
+    }
+  },
+  {
     path: '/affiliate',
     name: 'Affiliate',
     component: () => import('@/views/user/AffiliateView.vue'),

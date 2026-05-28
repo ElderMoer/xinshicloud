@@ -106,6 +106,9 @@
                   >({{ row.group.name }})</span
                 >
               </template>
+              <template v-else-if="row.type === 'sms_activation'">
+                {{ value }} {{ t('admin.redeem.smsCredits') }}
+              </template>
               <template v-else>{{ value }}</template>
             </span>
           </template>
@@ -218,14 +221,24 @@
               <label class="input-label">{{ t('admin.redeem.codeType') }}</label>
               <Select v-model="generateForm.type" :options="typeOptions" />
             </div>
+            <div>
+              <label for="custom-redeem-code" class="input-label">{{ t('admin.redeem.customCode') }}</label>
+              <input
+                id="custom-redeem-code"
+                v-model.trim="generateForm.custom_code"
+                type="text"
+                maxlength="128"
+                class="input"
+                :placeholder="t('admin.redeem.customCodePlaceholder')"
+              />
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                {{ t('admin.redeem.customCodeHint') }}
+              </p>
+            </div>
             <!-- 余额/并发类型：显示数值输入 -->
             <div v-if="generateForm.type !== 'subscription' && generateForm.type !== 'invitation'">
               <label class="input-label">
-                {{
-                  generateForm.type === 'balance'
-                    ? t('admin.redeem.amount')
-                    : t('admin.redeem.columns.value')
-                }}
+                {{ generateValueLabel }}
               </label>
               <input
                 v-model.number="generateForm.value"
@@ -235,6 +248,11 @@
                 required
                 class="input"
               />
+            </div>
+            <div v-if="generateForm.type === 'sms_activation'" class="rounded-lg bg-green-50 p-3 dark:bg-green-900/20">
+              <p class="text-sm text-green-700 dark:text-green-300">
+                {{ t('admin.redeem.smsActivationHint') }}
+              </p>
             </div>
             <!-- 邀请码类型：显示提示信息 -->
             <div v-if="generateForm.type === 'invitation'" class="rounded-lg bg-blue-50 p-3 dark:bg-blue-900/20">
@@ -287,7 +305,7 @@
                 />
               </div>
             </template>
-            <div>
+            <div v-if="!generateForm.custom_code">
               <label class="input-label">{{ t('admin.redeem.count') }}</label>
               <input
                 v-model.number="generateForm.count"
@@ -513,7 +531,8 @@ const typeOptions = computed(() => [
   { value: 'balance', label: t('admin.redeem.balance') },
   { value: 'concurrency', label: t('admin.redeem.concurrency') },
   { value: 'subscription', label: t('admin.redeem.subscription') },
-  { value: 'invitation', label: t('admin.redeem.invitation') }
+  { value: 'invitation', label: t('admin.redeem.invitation') },
+  { value: 'sms_activation', label: t('admin.redeem.smsActivation') }
 ])
 
 const filterTypeOptions = computed(() => [
@@ -521,8 +540,15 @@ const filterTypeOptions = computed(() => [
   { value: 'balance', label: t('admin.redeem.balance') },
   { value: 'concurrency', label: t('admin.redeem.concurrency') },
   { value: 'subscription', label: t('admin.redeem.subscription') },
-  { value: 'invitation', label: t('admin.redeem.invitation') }
+  { value: 'invitation', label: t('admin.redeem.invitation') },
+  { value: 'sms_activation', label: t('admin.redeem.smsActivation') }
 ])
+
+const generateValueLabel = computed(() => {
+  if (generateForm.type === 'balance') return t('admin.redeem.amount')
+  if (generateForm.type === 'sms_activation') return t('admin.redeem.smsCredits')
+  return t('admin.redeem.columns.value')
+})
 
 const filterStatusOptions = computed(() => [
   { value: '', label: t('admin.redeem.allStatus') },
@@ -561,6 +587,7 @@ const generateForm = reactive({
   type: 'balance' as RedeemCodeType,
   value: 10,
   count: 1,
+  custom_code: '',
   group_id: null as number | null,
   validity_days: 30
 })
@@ -661,17 +688,30 @@ const handleGenerateCodes = async () => {
 
   generating.value = true
   try {
-    const result = await adminAPI.redeem.generate(
-      generateForm.count,
-      generateForm.type,
-      generateForm.value,
-      generateForm.type === 'subscription' ? generateForm.group_id : undefined,
-      generateForm.type === 'subscription' ? generateForm.validity_days : undefined
-    )
+    const customCode = generateForm.custom_code.trim()
+    const result = customCode
+      ? [
+          await adminAPI.redeem.create({
+            code: customCode,
+            type: generateForm.type,
+            value: generateForm.value,
+            group_id: generateForm.type === 'subscription' ? generateForm.group_id : undefined,
+            validity_days:
+              generateForm.type === 'subscription' ? generateForm.validity_days : undefined
+          })
+        ]
+      : await adminAPI.redeem.generate(
+          generateForm.count,
+          generateForm.type,
+          generateForm.value,
+          generateForm.type === 'subscription' ? generateForm.group_id : undefined,
+          generateForm.type === 'subscription' ? generateForm.validity_days : undefined
+        )
     showGenerateDialog.value = false
     generatedCodes.value = result
     showResultDialog.value = true
     // 重置表单
+    generateForm.custom_code = ''
     generateForm.group_id = null
     generateForm.validity_days = 30
     loadCodes()

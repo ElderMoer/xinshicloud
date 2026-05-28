@@ -95,6 +95,11 @@ func Concurrency(v int) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldConcurrency, v))
 }
 
+// SmsActivationCredits applies equality check predicate on the "sms_activation_credits" field. It's identical to SmsActivationCreditsEQ.
+func SmsActivationCredits(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldSmsActivationCredits, v))
+}
+
 // Status applies equality check predicate on the "status" field. It's identical to StatusEQ.
 func Status(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldStatus, v))
@@ -573,6 +578,46 @@ func ConcurrencyLT(v int) predicate.User {
 // ConcurrencyLTE applies the LTE predicate on the "concurrency" field.
 func ConcurrencyLTE(v int) predicate.User {
 	return predicate.User(sql.FieldLTE(FieldConcurrency, v))
+}
+
+// SmsActivationCreditsEQ applies the EQ predicate on the "sms_activation_credits" field.
+func SmsActivationCreditsEQ(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldSmsActivationCredits, v))
+}
+
+// SmsActivationCreditsNEQ applies the NEQ predicate on the "sms_activation_credits" field.
+func SmsActivationCreditsNEQ(v int) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldSmsActivationCredits, v))
+}
+
+// SmsActivationCreditsIn applies the In predicate on the "sms_activation_credits" field.
+func SmsActivationCreditsIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldIn(FieldSmsActivationCredits, vs...))
+}
+
+// SmsActivationCreditsNotIn applies the NotIn predicate on the "sms_activation_credits" field.
+func SmsActivationCreditsNotIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldSmsActivationCredits, vs...))
+}
+
+// SmsActivationCreditsGT applies the GT predicate on the "sms_activation_credits" field.
+func SmsActivationCreditsGT(v int) predicate.User {
+	return predicate.User(sql.FieldGT(FieldSmsActivationCredits, v))
+}
+
+// SmsActivationCreditsGTE applies the GTE predicate on the "sms_activation_credits" field.
+func SmsActivationCreditsGTE(v int) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldSmsActivationCredits, v))
+}
+
+// SmsActivationCreditsLT applies the LT predicate on the "sms_activation_credits" field.
+func SmsActivationCreditsLT(v int) predicate.User {
+	return predicate.User(sql.FieldLT(FieldSmsActivationCredits, v))
+}
+
+// SmsActivationCreditsLTE applies the LTE predicate on the "sms_activation_credits" field.
+func SmsActivationCreditsLTE(v int) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldSmsActivationCredits, v))
 }
 
 // StatusEQ applies the EQ predicate on the "status" field.

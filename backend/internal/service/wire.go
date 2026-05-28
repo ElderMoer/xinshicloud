@@ -391,6 +391,23 @@ func ProvideSettingService(settingRepo SettingRepository, groupRepo GroupReposit
 	return svc
 }
 
+func ProvideGrizzlySMSClient(cfg *config.Config, settingRepo SettingRepository) GrizzlySMSClient {
+	return NewHTTPGrizzlySMSClient(cfg.SMSActivation.APIKey, cfg.SMSActivation.BaseURL).WithSettingRepository(settingRepo)
+}
+
+func ProvideSMSActivationService(repo SMSActivationRepository, userRepo UserRepository, client GrizzlySMSClient, cfg *config.Config, settingRepo SettingRepository) *SMSActivationService {
+	return NewSMSActivationService(repo, userRepo, client, SMSActivationConfig{
+		APIKey:               cfg.SMSActivation.APIKey,
+		BaseURL:              cfg.SMSActivation.BaseURL,
+		DefaultCountry:       cfg.SMSActivation.DefaultCountry,
+		AllowedServices:      cfg.SMSActivation.AllowedServices,
+		AllowedCountries:     cfg.SMSActivation.AllowedCountries,
+		MaxPrice:             cfg.SMSActivation.MaxPrice,
+		ActivationTTL:        time.Duration(cfg.SMSActivation.ActivationTTLMinutes) * time.Minute,
+		TimeoutRefundEnabled: cfg.SMSActivation.TimeoutRefundEnabled,
+	}).WithSettingRepository(settingRepo)
+}
+
 // ProvideBillingCacheService wires BillingCacheService with its RPM dependencies.
 func ProvideBillingCacheService(
 	cache BillingCache,
@@ -431,6 +448,8 @@ var ProviderSet = wire.NewSet(
 	NewAccountService,
 	NewProxyService,
 	NewRedeemService,
+	ProvideGrizzlySMSClient,
+	ProvideSMSActivationService,
 	NewPromoService,
 	NewUsageService,
 	NewDashboardService,

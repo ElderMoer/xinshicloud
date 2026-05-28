@@ -346,6 +346,7 @@ export default {
     apiKeys: 'API 密钥',
     usage: '使用记录',
     redeem: '兑换',
+    smsActivation: '手机接码',
     affiliate: '邀请返利',
     affiliateManagement: '邀请返利',
     affiliateInviteRecords: '邀请记录',
@@ -1028,10 +1029,15 @@ export default {
     }
   },
 
+  smsActivation: {
+    title: '手机接码',
+    description: '使用接码次数申请手机号并接收验证码'
+  },
+
   // Redeem
   redeem: {
     title: '兑换码',
-    description: '输入兑换码以充值余额或增加并发数',
+    description: '输入兑换码以充值余额、增加并发数或兑换接码次数',
     currentBalance: '当前余额',
     concurrency: '并发数',
     requests: '请求',
@@ -3900,6 +3906,7 @@ export default {
         concurrency: '并发数',
         subscription: '订阅',
         invitation: '邀请码',
+        sms_activation: '接码次数',
         // 管理员在用户管理页面调整余额/并发时产生的记录
         admin_balance: '余额（管理员）',
         admin_concurrency: '并发数（管理员）'
@@ -3909,6 +3916,12 @@ export default {
       concurrency: '并发数',
       subscription: '订阅',
       invitation: '邀请码',
+      smsActivation: '接码次数',
+      smsCredits: '接码次数',
+      smsActivationHint: '该兑换码会为用户增加可用接码次数；每次成功申请手机号扣 1 次，超时未收到验证码自动退回。',
+      customCode: '自定义兑换码（可选）',
+      customCodePlaceholder: '例如：SMS-3-TIMES',
+      customCodeHint: '填写后只创建这一个未使用兑换码；留空则按数量批量随机生成。',
       invitationHint: '邀请码用于限制用户注册，使用后自动标记为已使用。',
       allTypes: '全部类型',
       allStatus: '全部状态',
@@ -5822,6 +5835,34 @@ export default {
         frontendRedirectUrlLabel: '前端回调地址',
         frontendRedirectUrlPlaceholder: '/auth/wechat/callback',
         frontendRedirectUrlHint: '通常用于前端路由回调地址，需与后端配置保持一致。'
+      },
+      smsActivation: {
+        title: '手机接码设置',
+        description: '配置 GrizzlySMS 接码服务，保存后用户请求手机号时立即使用最新配置。',
+        apiKey: 'GrizzlySMS API Key',
+        apiKeyPlaceholder: '输入 GrizzlySMS API Key',
+        apiKeyConfiguredPlaceholder: '已配置，留空表示不修改',
+        apiKeyHint: '请填写新生成的 GrizzlySMS API Key。',
+        apiKeyConfiguredHint: 'API Key 不会回显；如需更换，请输入新的 Key 后保存。',
+        clearApiKey: '清空已保存的 API Key',
+        clearApiKeyHint: '保存后会删除当前 Key，接码请求将改用配置文件/环境变量或提示未配置。',
+        baseUrl: 'API 基础地址',
+        baseUrlPlaceholder: 'https://api.grizzlysms.com/stubs/handler_api.php',
+        defaultCountry: '默认国家/地区',
+        defaultCountryPlaceholder: '例如 US、CN，留空由用户选择',
+        defaultCountryHint: '用户未指定国家时使用此值。',
+        maxPrice: '单次最高价格',
+        maxPricePlaceholder: '0 表示不限制',
+        maxPriceHint: '限制用户请求手机号时允许的最高价格。',
+        activationTtl: '接码超时时间（分钟）',
+        allowedServices: '允许的服务代码',
+        allowedServicesPlaceholder: '例如 tg,go，留空不限制',
+        allowedServicesHint: '多个服务代码用英文逗号分隔。',
+        allowedCountries: '允许的国家/地区',
+        allowedCountriesPlaceholder: '例如 US,CN，留空不限制',
+        allowedCountriesHint: '多个国家/地区代码用英文逗号分隔。',
+        timeoutRefund: '超时自动退回次数',
+        timeoutRefundHint: '启用后，接码超时且未收到验证码时自动退回 1 次接码次数。'
       },
       authSourceDefaults: {
         title: '认证来源默认值',

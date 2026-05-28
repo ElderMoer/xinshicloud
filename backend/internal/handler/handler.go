@@ -34,6 +34,7 @@ type AdminHandlers struct {
 	ChannelMonitor         *admin.ChannelMonitorHandler
 	ChannelMonitorTemplate *admin.ChannelMonitorRequestTemplateHandler
 	Payment                *admin.PaymentHandler
+	SMSActivation          *admin.SMSActivationHandler
 	Affiliate              *admin.AffiliateHandler
 }
 
@@ -54,6 +55,7 @@ type Handlers struct {
 	Totp             *TotpHandler
 	Payment          *PaymentHandler
 	PaymentWebhook   *PaymentWebhookHandler
+	SMSActivation    *SMSActivationHandler
 	AvailableChannel *AvailableChannelHandler
 }
 

@@ -89,6 +89,7 @@ type Config struct {
 	Gemini                  GeminiConfig                  `mapstructure:"gemini"`
 	Update                  UpdateConfig                  `mapstructure:"update"`
 	Idempotency             IdempotencyConfig             `mapstructure:"idempotency"`
+	SMSActivation           SMSActivationConfig           `mapstructure:"sms_activation"`
 }
 
 type LogConfig struct {
@@ -150,6 +151,17 @@ type UpdateConfig struct {
 	// 支持 http/https/socks5/socks5h 协议
 	// 例如: "http://127.0.0.1:7890", "socks5://127.0.0.1:1080"
 	ProxyURL string `mapstructure:"proxy_url"`
+}
+
+type SMSActivationConfig struct {
+	APIKey               string   `mapstructure:"api_key"`
+	BaseURL              string   `mapstructure:"base_url"`
+	DefaultCountry       string   `mapstructure:"default_country"`
+	AllowedServices      []string `mapstructure:"allowed_services"`
+	AllowedCountries     []string `mapstructure:"allowed_countries"`
+	MaxPrice             float64  `mapstructure:"max_price"`
+	ActivationTTLMinutes int      `mapstructure:"activation_ttl_minutes"`
+	TimeoutRefundEnabled bool     `mapstructure:"timeout_refund_enabled"`
 }
 
 type IdempotencyConfig struct {
@@ -1275,6 +1287,11 @@ func load(allowMissingJWTSecret bool) (*Config, error) {
 	cfg.OIDC.UsePKCEExplicit = hasExplicitConfigOrEnv("oidc_connect.use_pkce", "OIDC_CONNECT_USE_PKCE")
 	cfg.OIDC.ValidateIDTokenExplicit = hasExplicitConfigOrEnv("oidc_connect.validate_id_token", "OIDC_CONNECT_VALIDATE_ID_TOKEN")
 	cfg.Dashboard.KeyPrefix = strings.TrimSpace(cfg.Dashboard.KeyPrefix)
+	cfg.SMSActivation.APIKey = strings.TrimSpace(cfg.SMSActivation.APIKey)
+	cfg.SMSActivation.BaseURL = strings.TrimSpace(cfg.SMSActivation.BaseURL)
+	cfg.SMSActivation.DefaultCountry = strings.TrimSpace(cfg.SMSActivation.DefaultCountry)
+	cfg.SMSActivation.AllowedServices = normalizeStringSlice(cfg.SMSActivation.AllowedServices)
+	cfg.SMSActivation.AllowedCountries = normalizeStringSlice(cfg.SMSActivation.AllowedCountries)
 	cfg.CORS.AllowedOrigins = normalizeStringSlice(cfg.CORS.AllowedOrigins)
 	cfg.Security.ResponseHeaders.AdditionalAllowed = normalizeStringSlice(cfg.Security.ResponseHeaders.AdditionalAllowed)
 	cfg.Security.ResponseHeaders.ForceRemove = normalizeStringSlice(cfg.Security.ResponseHeaders.ForceRemove)
@@ -1541,6 +1558,16 @@ func setDefaults() {
 
 	// TOTP
 	viper.SetDefault("totp.encryption_key", "")
+
+	// SMS activation / GrizzlySMS
+	viper.SetDefault("sms_activation.api_key", "")
+	viper.SetDefault("sms_activation.base_url", "https://api.grizzlysms.com/stubs/handler_api.php")
+	viper.SetDefault("sms_activation.default_country", "")
+	viper.SetDefault("sms_activation.allowed_services", []string{})
+	viper.SetDefault("sms_activation.allowed_countries", []string{})
+	viper.SetDefault("sms_activation.max_price", 0)
+	viper.SetDefault("sms_activation.activation_ttl_minutes", 20)
+	viper.SetDefault("sms_activation.timeout_refund_enabled", true)
 
 	// Default
 	// Admin credentials are created via the setup flow (web wizard / CLI / AUTO_SETUP).

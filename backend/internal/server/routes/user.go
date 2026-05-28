@@ -103,6 +103,14 @@ func RegisterUserRoutes(
 			redeem.GET("/history", h.Redeem.GetHistory)
 		}
 
+		// 手机接码
+		smsActivations := authenticated.Group("/sms-activations")
+		{
+			smsActivations.GET("", h.SMSActivation.List)
+			smsActivations.POST("", h.SMSActivation.RequestNumber)
+			smsActivations.GET("/:id/status", h.SMSActivation.RefreshStatus)
+		}
+
 		// 用户订阅
 		subscriptions := authenticated.Group("/subscriptions")
 		{

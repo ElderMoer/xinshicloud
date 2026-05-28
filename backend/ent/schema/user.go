@@ -51,6 +51,8 @@ func (User) Fields() []ent.Field {
 			Default(0),
 		field.Int("concurrency").
 			Default(5),
+		field.Int("sms_activation_credits").
+			Default(0),
 		field.String("status").
 			MaxLen(20).
 			Default(domain.StatusActive),

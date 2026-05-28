@@ -89,6 +89,7 @@ func (r *userRepository) Create(ctx context.Context, userIn *service.User) error
 		SetRole(userIn.Role).
 		SetBalance(userIn.Balance).
 		SetConcurrency(userIn.Concurrency).
+		SetSmsActivationCredits(userIn.SMSActivationCredits).
 		SetStatus(userIn.Status).
 		SetSignupSource(userSignupSourceOrDefault(userIn.SignupSource)).
 		SetNillableLastLoginAt(userIn.LastLoginAt).
@@ -215,6 +216,7 @@ func (r *userRepository) Update(ctx context.Context, userIn *service.User) error
 		SetRole(userIn.Role).
 		SetBalance(userIn.Balance).
 		SetConcurrency(userIn.Concurrency).
+		SetSmsActivationCredits(userIn.SMSActivationCredits).
 		SetStatus(userIn.Status).
 		SetBalanceNotifyEnabled(userIn.BalanceNotifyEnabled).
 		SetBalanceNotifyThresholdType(userIn.BalanceNotifyThresholdType).
@@ -733,6 +735,22 @@ func (r *userRepository) UpdateConcurrency(ctx context.Context, id int64, amount
 	}
 	if n == 0 {
 		return service.ErrUserNotFound
+	}
+	return nil
+}
+
+func (r *userRepository) UpdateSMSActivationCredits(ctx context.Context, id int64, delta int) error {
+	client := clientFromContext(ctx, r.client)
+	update := client.User.Update().Where(dbuser.IDEQ(id)).AddSmsActivationCredits(delta)
+	if delta < 0 {
+		update = update.Where(dbuser.SmsActivationCreditsGTE(-delta))
+	}
+	n, err := update.Save(ctx)
+	if err != nil {
+		return translatePersistenceError(err, service.ErrUserNotFound, nil)
+	}
+	if n == 0 {
+		return service.ErrInsufficientSMSActivationCredits
 	}
 	return nil
 }

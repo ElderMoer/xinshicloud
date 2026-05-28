@@ -11,6 +11,15 @@ import type {
   PaginatedResponse
 } from '@/types'
 
+export interface CreateRedeemCodeRequest {
+  code: string
+  type: RedeemCodeType
+  value: number
+  group_id?: number | null
+  validity_days?: number
+  notes?: string
+}
+
 /**
  * List all redeem codes with pagination
  * @param page - Page number (default: 1)
@@ -62,6 +71,11 @@ export async function getById(id: number): Promise<RedeemCode> {
  * @param validityDays - Validity days (for subscription type)
  * @returns Array of generated redeem codes
  */
+export async function create(payload: CreateRedeemCodeRequest): Promise<RedeemCode> {
+  const { data } = await apiClient.post<RedeemCode>('/admin/redeem-codes', payload)
+  return data
+}
+
 export async function generate(
   count: number,
   type: RedeemCodeType,
@@ -168,6 +182,7 @@ export async function exportCodes(filters?: {
 export const redeemAPI = {
   list,
   getById,
+  create,
   generate,
   delete: deleteCode,
   batchDelete,

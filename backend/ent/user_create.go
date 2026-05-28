@@ -129,6 +129,20 @@ func (_c *UserCreate) SetNillableConcurrency(v *int) *UserCreate {
 	return _c
 }
 
+// SetSmsActivationCredits sets the "sms_activation_credits" field.
+func (_c *UserCreate) SetSmsActivationCredits(v int) *UserCreate {
+	_c.mutation.SetSmsActivationCredits(v)
+	return _c
+}
+
+// SetNillableSmsActivationCredits sets the "sms_activation_credits" field if the given value is not nil.
+func (_c *UserCreate) SetNillableSmsActivationCredits(v *int) *UserCreate {
+	if v != nil {
+		_c.SetSmsActivationCredits(*v)
+	}
+	return _c
+}
+
 // SetStatus sets the "status" field.
 func (_c *UserCreate) SetStatus(v string) *UserCreate {
 	_c.mutation.SetStatus(v)
@@ -582,6 +596,10 @@ func (_c *UserCreate) defaults() error {
 		v := user.DefaultConcurrency
 		_c.mutation.SetConcurrency(v)
 	}
+	if _, ok := _c.mutation.SmsActivationCredits(); !ok {
+		v := user.DefaultSmsActivationCredits
+		_c.mutation.SetSmsActivationCredits(v)
+	}
 	if _, ok := _c.mutation.Status(); !ok {
 		v := user.DefaultStatus
 		_c.mutation.SetStatus(v)
@@ -662,6 +680,9 @@ func (_c *UserCreate) check() error {
 	}
 	if _, ok := _c.mutation.Concurrency(); !ok {
 		return &ValidationError{Name: "concurrency", err: errors.New(`ent: missing required field "User.concurrency"`)}
+	}
+	if _, ok := _c.mutation.SmsActivationCredits(); !ok {
+		return &ValidationError{Name: "sms_activation_credits", err: errors.New(`ent: missing required field "User.sms_activation_credits"`)}
 	}
 	if _, ok := _c.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "User.status"`)}
@@ -766,6 +787,10 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Concurrency(); ok {
 		_spec.SetField(user.FieldConcurrency, field.TypeInt, value)
 		_node.Concurrency = value
+	}
+	if value, ok := _c.mutation.SmsActivationCredits(); ok {
+		_spec.SetField(user.FieldSmsActivationCredits, field.TypeInt, value)
+		_node.SmsActivationCredits = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(user.FieldStatus, field.TypeString, value)
@@ -1177,6 +1202,24 @@ func (u *UserUpsert) AddConcurrency(v int) *UserUpsert {
 	return u
 }
 
+// SetSmsActivationCredits sets the "sms_activation_credits" field.
+func (u *UserUpsert) SetSmsActivationCredits(v int) *UserUpsert {
+	u.Set(user.FieldSmsActivationCredits, v)
+	return u
+}
+
+// UpdateSmsActivationCredits sets the "sms_activation_credits" field to the value that was provided on create.
+func (u *UserUpsert) UpdateSmsActivationCredits() *UserUpsert {
+	u.SetExcluded(user.FieldSmsActivationCredits)
+	return u
+}
+
+// AddSmsActivationCredits adds v to the "sms_activation_credits" field.
+func (u *UserUpsert) AddSmsActivationCredits(v int) *UserUpsert {
+	u.Add(user.FieldSmsActivationCredits, v)
+	return u
+}
+
 // SetStatus sets the "status" field.
 func (u *UserUpsert) SetStatus(v string) *UserUpsert {
 	u.Set(user.FieldStatus, v)
@@ -1566,6 +1609,27 @@ func (u *UserUpsertOne) AddConcurrency(v int) *UserUpsertOne {
 func (u *UserUpsertOne) UpdateConcurrency() *UserUpsertOne {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateConcurrency()
+	})
+}
+
+// SetSmsActivationCredits sets the "sms_activation_credits" field.
+func (u *UserUpsertOne) SetSmsActivationCredits(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetSmsActivationCredits(v)
+	})
+}
+
+// AddSmsActivationCredits adds v to the "sms_activation_credits" field.
+func (u *UserUpsertOne) AddSmsActivationCredits(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.AddSmsActivationCredits(v)
+	})
+}
+
+// UpdateSmsActivationCredits sets the "sms_activation_credits" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateSmsActivationCredits() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateSmsActivationCredits()
 	})
 }
 
@@ -2162,6 +2226,27 @@ func (u *UserUpsertBulk) AddConcurrency(v int) *UserUpsertBulk {
 func (u *UserUpsertBulk) UpdateConcurrency() *UserUpsertBulk {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateConcurrency()
+	})
+}
+
+// SetSmsActivationCredits sets the "sms_activation_credits" field.
+func (u *UserUpsertBulk) SetSmsActivationCredits(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetSmsActivationCredits(v)
+	})
+}
+
+// AddSmsActivationCredits adds v to the "sms_activation_credits" field.
+func (u *UserUpsertBulk) AddSmsActivationCredits(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.AddSmsActivationCredits(v)
+	})
+}
+
+// UpdateSmsActivationCredits sets the "sms_activation_credits" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateSmsActivationCredits() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateSmsActivationCredits()
 	})
 }
 

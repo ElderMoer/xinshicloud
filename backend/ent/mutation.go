@@ -37437,6 +37437,8 @@ type UserMutation struct {
 	addbalance                    *float64
 	concurrency                   *int
 	addconcurrency                *int
+	sms_activation_credits        *int
+	addsms_activation_credits     *int
 	status                        *string
 	username                      *string
 	notes                         *string
@@ -37934,6 +37936,62 @@ func (m *UserMutation) AddedConcurrency() (r int, exists bool) {
 func (m *UserMutation) ResetConcurrency() {
 	m.concurrency = nil
 	m.addconcurrency = nil
+}
+
+// SetSmsActivationCredits sets the "sms_activation_credits" field.
+func (m *UserMutation) SetSmsActivationCredits(i int) {
+	m.sms_activation_credits = &i
+	m.addsms_activation_credits = nil
+}
+
+// SmsActivationCredits returns the value of the "sms_activation_credits" field in the mutation.
+func (m *UserMutation) SmsActivationCredits() (r int, exists bool) {
+	v := m.sms_activation_credits
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSmsActivationCredits returns the old "sms_activation_credits" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldSmsActivationCredits(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSmsActivationCredits is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSmsActivationCredits requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSmsActivationCredits: %w", err)
+	}
+	return oldValue.SmsActivationCredits, nil
+}
+
+// AddSmsActivationCredits adds i to the "sms_activation_credits" field.
+func (m *UserMutation) AddSmsActivationCredits(i int) {
+	if m.addsms_activation_credits != nil {
+		*m.addsms_activation_credits += i
+	} else {
+		m.addsms_activation_credits = &i
+	}
+}
+
+// AddedSmsActivationCredits returns the value that was added to the "sms_activation_credits" field in this mutation.
+func (m *UserMutation) AddedSmsActivationCredits() (r int, exists bool) {
+	v := m.addsms_activation_credits
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSmsActivationCredits resets all changes to the "sms_activation_credits" field.
+func (m *UserMutation) ResetSmsActivationCredits() {
+	m.sms_activation_credits = nil
+	m.addsms_activation_credits = nil
 }
 
 // SetStatus sets the "status" field.
@@ -39284,7 +39342,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 23)
+	fields := make([]string, 0, 24)
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
 	}
@@ -39308,6 +39366,9 @@ func (m *UserMutation) Fields() []string {
 	}
 	if m.concurrency != nil {
 		fields = append(fields, user.FieldConcurrency)
+	}
+	if m.sms_activation_credits != nil {
+		fields = append(fields, user.FieldSmsActivationCredits)
 	}
 	if m.status != nil {
 		fields = append(fields, user.FieldStatus)
@@ -39378,6 +39439,8 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.Balance()
 	case user.FieldConcurrency:
 		return m.Concurrency()
+	case user.FieldSmsActivationCredits:
+		return m.SmsActivationCredits()
 	case user.FieldStatus:
 		return m.Status()
 	case user.FieldUsername:
@@ -39433,6 +39496,8 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldBalance(ctx)
 	case user.FieldConcurrency:
 		return m.OldConcurrency(ctx)
+	case user.FieldSmsActivationCredits:
+		return m.OldSmsActivationCredits(ctx)
 	case user.FieldStatus:
 		return m.OldStatus(ctx)
 	case user.FieldUsername:
@@ -39527,6 +39592,13 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetConcurrency(v)
+		return nil
+	case user.FieldSmsActivationCredits:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSmsActivationCredits(v)
 		return nil
 	case user.FieldStatus:
 		v, ok := value.(string)
@@ -39647,6 +39719,9 @@ func (m *UserMutation) AddedFields() []string {
 	if m.addconcurrency != nil {
 		fields = append(fields, user.FieldConcurrency)
 	}
+	if m.addsms_activation_credits != nil {
+		fields = append(fields, user.FieldSmsActivationCredits)
+	}
 	if m.addbalance_notify_threshold != nil {
 		fields = append(fields, user.FieldBalanceNotifyThreshold)
 	}
@@ -39668,6 +39743,8 @@ func (m *UserMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedBalance()
 	case user.FieldConcurrency:
 		return m.AddedConcurrency()
+	case user.FieldSmsActivationCredits:
+		return m.AddedSmsActivationCredits()
 	case user.FieldBalanceNotifyThreshold:
 		return m.AddedBalanceNotifyThreshold()
 	case user.FieldTotalRecharged:
@@ -39696,6 +39773,13 @@ func (m *UserMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddConcurrency(v)
+		return nil
+	case user.FieldSmsActivationCredits:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSmsActivationCredits(v)
 		return nil
 	case user.FieldBalanceNotifyThreshold:
 		v, ok := value.(float64)
@@ -39807,6 +39891,9 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldConcurrency:
 		m.ResetConcurrency()
+		return nil
+	case user.FieldSmsActivationCredits:
+		m.ResetSmsActivationCredits()
 		return nil
 	case user.FieldStatus:
 		m.ResetStatus()

@@ -346,6 +346,7 @@ export default {
     apiKeys: 'API Keys',
     usage: 'Usage',
     redeem: 'Redeem',
+    smsActivation: 'SMS Activation',
     affiliate: 'Affiliate Rebates',
     affiliateManagement: 'Affiliate Rebates',
     affiliateInviteRecords: 'Invite Records',
@@ -1024,10 +1025,15 @@ export default {
     }
   },
 
+  smsActivation: {
+    title: 'SMS Activation',
+    description: 'Use SMS activation credits to request phone numbers and receive verification codes'
+  },
+
   // Redeem
   redeem: {
     title: 'Redeem Code',
-    description: 'Enter your redeem code to add balance or increase concurrency',
+    description: 'Enter your redeem code to add balance, increase concurrency, or add SMS activation credits',
     currentBalance: 'Current Balance',
     concurrency: 'Concurrency',
     requests: 'requests',
@@ -3768,6 +3774,12 @@ export default {
       concurrency: 'Concurrency',
       subscription: 'Subscription',
       invitation: 'Invitation',
+      smsActivation: 'SMS Activation Credits',
+      smsCredits: 'SMS Credits',
+      smsActivationHint: 'This redeem code adds SMS activation credits. A successful phone number request costs 1 credit; timed-out activations are refunded automatically.',
+      customCode: 'Custom redeem code (optional)',
+      customCodePlaceholder: 'Example: SMS-3-TIMES',
+      customCodeHint: 'When filled, only this single unused code is created. Leave empty to batch-generate random codes.',
       invitationHint: 'Invitation codes are used to restrict user registration. They are automatically marked as used after use.',
       unused: 'Unused',
       used: 'Used',
@@ -3816,6 +3828,7 @@ export default {
         concurrency: 'Concurrency',
         subscription: 'Subscription',
         invitation: 'Invitation',
+        sms_activation: 'SMS Activation Credits',
         // Admin adjustment types (created when admin modifies user balance/concurrency)
         admin_balance: 'Balance (Admin)',
         admin_concurrency: 'Concurrency (Admin)'
@@ -5662,6 +5675,34 @@ export default {
         frontendRedirectUrlLabel: 'Frontend redirect URL',
         frontendRedirectUrlPlaceholder: '/auth/wechat/callback',
         frontendRedirectUrlHint: 'Usually the frontend route callback path; keep it aligned with the backend.'
+      },
+      smsActivation: {
+        title: 'SMS Activation Settings',
+        description: 'Configure GrizzlySMS activation service. Changes are used immediately when users request numbers.',
+        apiKey: 'GrizzlySMS API Key',
+        apiKeyPlaceholder: 'Enter GrizzlySMS API Key',
+        apiKeyConfiguredPlaceholder: 'Configured; leave empty to keep unchanged',
+        apiKeyHint: 'Paste a newly generated GrizzlySMS API Key here.',
+        apiKeyConfiguredHint: 'The API Key is write-only. Enter a new key only when you want to replace it.',
+        clearApiKey: 'Clear saved API Key',
+        clearApiKeyHint: 'After saving, the current key is deleted and requests fall back to config/env or report missing configuration.',
+        baseUrl: 'API Base URL',
+        baseUrlPlaceholder: 'https://api.grizzlysms.com/stubs/handler_api.php',
+        defaultCountry: 'Default Country / Region',
+        defaultCountryPlaceholder: 'e.g. US or CN; empty lets users choose',
+        defaultCountryHint: 'Used when the user does not choose a country.',
+        maxPrice: 'Max Price Per Activation',
+        maxPricePlaceholder: '0 means unlimited',
+        maxPriceHint: 'Caps the maximum price users may request for a phone number.',
+        activationTtl: 'Activation Timeout (minutes)',
+        allowedServices: 'Allowed Service Codes',
+        allowedServicesPlaceholder: 'e.g. tg,go; empty means unlimited',
+        allowedServicesHint: 'Separate multiple service codes with commas.',
+        allowedCountries: 'Allowed Countries / Regions',
+        allowedCountriesPlaceholder: 'e.g. US,CN; empty means unlimited',
+        allowedCountriesHint: 'Separate multiple country/region codes with commas.',
+        timeoutRefund: 'Auto-refund on Timeout',
+        timeoutRefundHint: 'When enabled, one SMS activation credit is refunded if no code is received before timeout.'
       },
       authSourceDefaults: {
         title: 'Auth Source Defaults',
